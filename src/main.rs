@@ -1,4 +1,5 @@
 use rand::{rngs::StdRng, Rng, SeedableRng};
+use rayon::prelude::*;
 use std::time::Instant;
 
 const N: usize = 1500;
@@ -32,20 +33,19 @@ fn main() {
 
     let start = Instant::now();
 
-    for i in 0..N {
-        // let row_i = i * N;
-        let arow = &a[i * N .. (i + 1)*N];
-        for j in 0..N {
-            let btrow = &bt[j * N .. (j + 1) * N]; // B の列 j を転置した行
-            let mut total = 0.0_f64;
-            for k in 0..N {
-                // total += a[row_i + k] * b[k * N + j];
-                total += arow[k] * btrow[k];
+    c.par_chunks_mut(N)
+        .enumerate()
+        .for_each(|(i, crow)| {
+            let arow = &a[i * N .. (i + 1) * N];
+            for j in 0..N {
+                let btrow = &bt[j * N .. (j+1)*N];
+                let mut total = 0.0_f64;
+                for k in 0..N {
+                    total += arow[k] * btrow[k];
+                }
+                crow[j] = total;
             }
-            // c[row_i + j] = total;
-            c[i * N + j] = total;
-        }
-    }
+        });
 
     let secs = start.elapsed().as_secs_f64();
     println!("{:.6} seconds", secs);
