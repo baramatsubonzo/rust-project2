@@ -22,16 +22,28 @@ fn main() {
         }
     }
 
+    let mut bt = vec![0.0_f64; N*N];
+    for i in 0..N {
+        let row = i * N;
+        for j in 0..N {
+            bt[j * N + i] = b[row + j]; // bt[j][i] = b[i][j]
+        }
+    }
+
     let start = Instant::now();
 
     for i in 0..N {
-        let row_i = i * N;
+        // let row_i = i * N;
+        let arow = &a[i * N .. (i + 1)*N];
         for j in 0..N {
+            let btrow = &bt[j * N .. (j + 1) * N]; // B の列 j を転置した行
             let mut total = 0.0_f64;
             for k in 0..N {
-                total += a[row_i + k] * b[k * N + j];
+                // total += a[row_i + k] * b[k * N + j];
+                total += arow[k] * btrow[k];
             }
-            c[row_i + j] = total;
+            // c[row_i + j] = total;
+            c[i * N + j] = total;
         }
     }
 
